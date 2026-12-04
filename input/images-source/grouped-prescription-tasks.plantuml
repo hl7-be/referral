@@ -1,0 +1,42 @@
+@startuml
+hide circle
+hide stereotype
+hide empty members
+skinparam classAttributeIconSize 0
+
+class RequestGroup {
+  identifier[SHORT]
+  status
+  action
+  |_ id
+  |_ resource
+}
+
+class "ServiceRequest" as SR {
+  identifier[SHORT]
+  intent = option
+}
+
+class "Task for the prescription" as UT {
+  status
+  focus
+}
+
+class "Task for one action" as LT {
+  status
+  partOf
+  focus
+}
+
+class "Task for one performer" as PT {
+  status
+  owner
+  partOf
+}
+
+RequestGroup "1" *-- "1..*" SR : contained
+UT --> "1" RequestGroup : focus
+LT --> "1" SR : focus\nRequestGroup/[id]#[containedId]
+LT --> "1" UT : partOf
+PT ..> LT : partOf
+@enduml

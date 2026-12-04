@@ -1,0 +1,43 @@
+@startuml
+hide circle
+hide stereotype
+hide empty members
+skinparam classAttributeIconSize 0
+
+class RequestGroup {
+  identifier[SHORT]
+  status
+  intent = order
+  code
+  subject, author, authoredOn
+  replaces
+  extension: category
+  action
+  |_ id
+  |_ relatedAction
+    |_ actionId
+    |_ relationship
+  |_ resource
+}
+
+class "ServiceRequest" as SR {
+  identifier[SHORT]
+  intent = option
+  category
+  code
+  occurrence[x]
+  orderDetail
+  |_ extension: parameterFocus
+  |_ extension: parameter
+    |_ code
+    |_ value[x]
+}
+
+class Medication {
+  code
+}
+
+RequestGroup "1" *-- "1..*" SR : contained,\naction.resource
+RequestGroup "1" *-- "0..*" Medication : contained
+SR ..> Medication : orderDetail\nparameterFocus
+@enduml

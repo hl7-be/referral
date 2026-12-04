@@ -1,0 +1,80 @@
+@startuml
+' Set to 0 to hide the tracking zone (Tasks)
+!$showTasks = 1
+
+hide circle
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Order: created by the prescriber" {
+  class "RequestGroup" as RG <<BeReferralRequestGroup>> {
+    identifier[SHORT]
+    code : what the group is
+    status : status of the whole prescription
+    intent = order
+    subject, author, authoredOn
+    replaces : to change an action
+    ext category : discipline, type
+    ext validity, feedback
+  }
+
+  class "action" as Action <<RequestGroup.action>> {
+    id
+    relatedAction : actionId + relationship
+    resource
+  }
+
+  class "ServiceRequest" as SR <<contained>> {
+    identifier[SHORT]
+    code : the prestation
+    intent = option
+    status : not maintained
+    occurrenceTiming : visits, sessions
+    reasonCode : diagnostic
+    note : medical reason
+  }
+
+  class "orderDetail" as OD {
+    ext parameterFocus : concept or reference
+    ext parameter 0..* : code + value
+  }
+
+  class "Medication" as Med <<contained>> {
+    code : e.g. oxygen
+  }
+}
+
+RG "1" *-- "1..*" Action
+Action --> "1" SR : resource
+Action ..> Action : relatedAction
+RG *-- SR : contained
+RG *-- Med : contained
+SR "1" *-- "0..*" OD
+OD ..> Med : parameterFocus.reference
+
+!if ($showTasks == 1)
+package "Tracking: created by the management system" {
+  class "Task (upper)" as UT <<BeReferralTask>> {
+    status : status of the prescription
+    focus = RequestGroup/[id]
+  }
+
+  class "Task (one per action)" as LT <<BeReferralTask>> {
+    status : status of the action
+    partOf
+    focus = RequestGroup/[id]#[containedId]
+  }
+
+  class "Task (performer)" as PT <<BePerformerTask>> {
+    owner
+    partOf
+  }
+}
+
+UT -up-> RG : focus
+LT -up-> SR : focus
+LT --> UT : partOf
+PT --> LT : partOf
+!endif
+@enduml

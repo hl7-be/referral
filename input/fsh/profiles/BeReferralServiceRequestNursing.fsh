@@ -20,6 +20,12 @@ Description: "The nursing profile, generic version. Please note the nursing refe
 * code from be-vs-requested-services-nurse (example)
 * code ^binding.description = "The actual valueset will be provided when a terminology package is available. For current guidance, see the included [ValueSet](ValueSet-be-vs-requested-services-nurse.html)."
 * orderDetail ^short = "Details of the nursing activity"
+* orderDetail.extension contains
+    http://hl7.org/fhir/5.0/StructureDefinition/extension-ServiceRequest.orderDetail.parameterFocus named parameterFocus 0..1 MS and
+    http://hl7.org/fhir/5.0/StructureDefinition/extension-ServiceRequest.orderDetail.parameter named parameter 0..* MS
+* orderDetail.extension[parameterFocus] ^short = "What the details apply to: a device type (e.g. catheter), or a contained Medication (e.g. oxygen)"
+* orderDetail.extension[parameter] ^short = "A detail and its value (e.g. calibre CH 14, oxygen flow 2 L/min)"
+* orderDetail.extension[parameter] ^comment = "*TODO* code system for the parameter codes: the R5 codes (catheter-insertion, device-settings, ...) do not cover these."
 * orderDetail from be-vs-requested-services-nurse-detail (example)
 * orderDetail ^binding.description = "The actual valueset will be provided when a terminology package is available. For current guidance, see the included [ValueSet](ValueSet-be-vs-requested-services-nurse-detail.html)."
 * supportingInfo MS
@@ -41,8 +47,6 @@ Description: "The nursing profile, generic version. Please note the nursing refe
 * extension[latest] MS
 * extension[performerType] MS
 * extension[device] MS
-* extension[device] ^short = "Device used for the care (e.g. catheter type)"
-* extension[device] ^comment = "The device type goes in the concept part. When a size is given (e.g. catheter calibre CH 14), the reference part points to a contained DeviceDefinition with that type and a property carrying the size (UCUM [Ch])."
 * reasonCode 0..1 MS
 * basedOn MS
 * basedOn only Reference(ServiceRequest or MedicationRequest)
